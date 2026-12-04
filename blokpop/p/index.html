@@ -30,13 +30,13 @@
       (function () {
         var q = new URLSearchParams(location.search);
         var games = { exit: 'Çıkış Nerede?', pour: 'Pour', path: 'Yol', arrows: 'Ok Yağmuru', sudoku: 'Sudoku', hive: 'Petek' };
-        var g = q.get('g'), l = parseInt(q.get('l') || '', 10), k = (q.get('k') || '').toUpperCase(), m = parseInt(q.get('m') || '', 10);
+        var g = q.get('g'), l = parseInt(q.get('l') || '', 10), k = (q.get('k') || '').toUpperCase(), m = parseInt(q.get('m') || '', 10), n = parseInt(q.get('n') || '', 10);
         var valid = games[g] && l > 0 && /^[A-Z2-9]{4}$/.test(k);
         var play = 'https://play.google.com/store/apps/details?id=com.blokpop.game';
         if (valid) {
-          document.getElementById('level').textContent = games[g] + ' · Bölüm ' + l;
+          document.getElementById('level').textContent = games[g] + ' · Bölüm ' + (n > 0 ? n : l);
           if (m > 0) document.getElementById('mark').textContent = g === 'path' ? 'Geçilecek süre: ' + m + ' sn' : 'Geçilecek: ' + m + ' hamle';
-          var referrer = 'utm_source=challenge&utm_medium=share&utm_content=' + g + '-' + l + '-' + k;
+          var referrer = 'utm_source=challenge&utm_medium=share&utm_content=' + g + '-' + l + '-' + k + (m > 0 ? '&utm_term=m' + m : '');
           play += '&referrer=' + encodeURIComponent(referrer);
         } else {
           document.getElementById('lead').textContent = 'Küpte bulmaca oyunları, internetsiz oynanır.';
