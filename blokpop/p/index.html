@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>BlokPop — Meydan okuma</title>
-    <meta name="description" content="Arkadaşının BlokPop meydan okuması. Oyun kuruluysa aynı bölüm açılır; değilse Google Play'e gider." />
+    <title>BlokPop — Challenge</title>
+    <meta name="description" content="A friend's BlokPop challenge. It opens in the app when the game is installed; otherwise it goes to Google Play." />
     <style>
       :root { color-scheme: dark; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #f3f1ff; background: #0f1430; }
       body { margin: 0; min-height: 100vh; display: grid; place-items: center; line-height: 1.6; }
@@ -15,36 +15,252 @@
       .level { font-size: 20px; color: #ffd166; margin: 14px 0 4px; }
       a.btn { display: inline-block; margin-top: 18px; padding: 14px 24px; border-radius: 999px; background: #4dabf7; color: #081026; font-weight: 700; text-decoration: none; }
       small { display: block; margin-top: 14px; color: #8d93c8; }
+      #only { color: #c9ccf0; }
+      .num { direction: ltr; unicode-bidi: isolate; }
     </style>
   </head>
   <body>
     <main>
       <h1>BlokPop</h1>
-      <p id="lead">Arkadaşın sana meydan okudu.</p>
+      <p id="lead">Your friend challenged you.</p>
       <p class="level" id="level"></p>
       <p id="mark"></p>
-      <a class="btn" id="play" href="https://play.google.com/store/apps/details?id=com.blokpop.game">Google Play'de aç</a>
-      <small id="note">Oyun kuruluysa aynı bölüm doğrudan açılır.</small>
+      <a class="btn" id="play" href="https://play.google.com/store/apps/details?id=com.blokpop.game">Open on Google Play</a>
+      <small id="note">If the game is installed, this challenge opens there.</small>
+      <small id="only" hidden></small>
     </main>
     <script>
       (function () {
-        var q = new URLSearchParams(location.search);
-        var games = { exit: 'Çıkış Nerede?', pour: 'Pour', path: 'Yol', arrows: 'Ok Yağmuru', sudoku: 'Sudoku', hive: 'Petek' };
-        var g = q.get('g'), l = parseInt(q.get('l') || '', 10), k = (q.get('k') || '').toUpperCase(), m = parseInt(q.get('m') || '', 10), n = parseInt(q.get('n') || '', 10);
-        var valid = games[g] && l > 0 && /^[A-Z2-9]{4}$/.test(k);
-        var play = 'https://play.google.com/store/apps/details?id=com.blokpop.game';
-        if (valid) {
-          document.getElementById('level').textContent = games[g] + ' · Bölüm ' + (n > 0 ? n : l);
-          if (m > 0) document.getElementById('mark').textContent = g === 'path' ? 'Geçilecek süre: ' + m + ' sn' : 'Geçilecek: ' + m + ' hamle';
-          var referrer = 'utm_source=challenge&utm_medium=share&utm_content=' + g + '-' + l + '-' + k + (m > 0 ? '&utm_term=m' + m : '');
-          play += '&referrer=' + encodeURIComponent(referrer);
-        } else {
-          document.getElementById('lead').textContent = 'Küpte bulmaca oyunları, internetsiz oynanır.';
+        var games = { exit: "Exit Where?", pour: "Pour", path: "Path", arrows: "Arrow Rain", sudoku: "Sudoku", hive: "Hive" };
+        var timed = { path: 1, sudoku: 1 };
+        var i18n = {
+          en: {
+            exit: "Exit Where?",
+            pour: "Pour",
+            path: "Path",
+            arrows: "Arrow Rain",
+            sudoku: "Sudoku",
+            hive: "Hive",
+            title: "BlokPop — Challenge",
+            lead: "Your friend challenged you.",
+            level: "Level",
+            fresh: "A new board at the same difficulty",
+            moves: "{n} moves to beat",
+            time: "{n}s to beat",
+            play: "Open on Google Play",
+            note: "If the game is installed, this challenge opens there.",
+            only: "BlokPop is on Android only.",
+            promo: "Puzzle games on a cube, play offline.",
+          },
+          tr: {
+            exit: "Çıkış Nerede?",
+            pour: "Pour",
+            path: "Yol",
+            arrows: "Ok Yağmuru",
+            sudoku: "Sudoku",
+            hive: "Petek",
+            title: "BlokPop — Meydan okuma",
+            lead: "Arkadaşın sana meydan okudu.",
+            level: "Bölüm",
+            fresh: "Aynı zorlukta yeni bir tahta",
+            moves: "geçilecek: {n} hamle",
+            time: "geçilecek: {n} sn",
+            play: "Google Play'de aç",
+            note: "Oyun kuruluysa bu meydan okuma orada açılır.",
+            only: "BlokPop yalnız Android'de.",
+            promo: "Küpte bulmaca oyunları, internetsiz oynanır.",
+          },
+          de: {
+            exit: "Wo raus?",
+            pour: "Pour",
+            path: "Pfad",
+            arrows: "Pfeilregen",
+            sudoku: "Sudoku",
+            hive: "Wabe",
+            title: "BlokPop — Herausforderung",
+            lead: "Ein Freund fordert dich heraus.",
+            level: "Level",
+            fresh: "Ein neues Brett bei gleicher Schwierigkeit",
+            moves: "zu schlagen: {n} Züge",
+            time: "zu schlagen: {n} s",
+            play: "Bei Google Play öffnen",
+            note: "Ist das Spiel installiert, öffnet sich die Herausforderung dort.",
+            only: "BlokPop gibt es nur für Android.",
+            promo: "Rätselspiele auf einem Würfel, offline spielbar.",
+          },
+          es: {
+            exit: "¿Y la salida?",
+            pour: "Pour",
+            path: "Camino",
+            arrows: "Lluvia de flechas",
+            sudoku: "Sudoku",
+            hive: "Panal",
+            title: "BlokPop — Desafío",
+            lead: "Tu amigo te desafió.",
+            level: "Nivel",
+            fresh: "Un tablero nuevo con la misma dificultad",
+            moves: "a superar: {n} movimientos",
+            time: "a superar: {n} s",
+            play: "Abrir en Google Play",
+            note: "Si el juego está instalado, el desafío se abre ahí.",
+            only: "BlokPop solo está en Android.",
+            promo: "Juegos de puzle en un cubo, juega sin internet.",
+          },
+          pt: {
+            exit: "Cadê a Saída?",
+            pour: "Pour",
+            path: "Trilha",
+            arrows: "Chuva de Setas",
+            sudoku: "Sudoku",
+            hive: "Colmeia",
+            title: "BlokPop — Desafio",
+            lead: "Seu amigo te desafiou.",
+            level: "Fase",
+            fresh: "Um tabuleiro novo na mesma dificuldade",
+            moves: "para bater: {n} jogadas",
+            time: "para bater: {n} s",
+            play: "Abrir no Google Play",
+            note: "Se o jogo estiver instalado, o desafio abre nele.",
+            only: "BlokPop só está no Android.",
+            promo: "Jogos de quebra-cabeça num cubo, jogue offline.",
+          },
+          ja: {
+            exit: "出口は？",
+            pour: "Pour",
+            path: "パス",
+            arrows: "アローレイン",
+            sudoku: "数独",
+            hive: "ハニカム",
+            title: "BlokPop — チャレンジ",
+            lead: "友だちからの挑戦です。",
+            level: "レベル",
+            fresh: "同じ難易度の新しい盤面",
+            moves: "目標: {n}手",
+            time: "目標: {n}秒",
+            play: "Google Play で開く",
+            note: "ゲームが入っていれば、このチャレンジが開きます。",
+            only: "BlokPop は Android だけです。",
+            promo: "キューブのパズルゲーム。オフラインで遊べます。",
+          },
+          ar: {
+            exit: "أين المخرج؟",
+            pour: "Pour",
+            path: "المسار",
+            arrows: "مطر الأسهم",
+            sudoku: "سودوكو",
+            hive: "خلية النحل",
+            title: "BlokPop — تحدٍّ",
+            lead: "صديقك يتحداك.",
+            level: "المستوى",
+            fresh: "لوحة جديدة بالصعوبة نفسها",
+            moves: "حركات للتفوق عليها: {n}",
+            time: "ثوانٍ للتفوق عليها: {n}",
+            play: "افتح على Google Play",
+            note: "إذا كانت اللعبة مثبتة، يفتح التحدي فيها.",
+            only: "BlokPop على أندرويد فقط.",
+            promo: "ألعاب ألغاز على مكعب، واللعب دون إنترنت.",
+          },
+          id: {
+            exit: "Jalan Keluar?",
+            pour: "Pour",
+            path: "Jalur",
+            arrows: "Hujan Panah",
+            sudoku: "Sudoku",
+            hive: "Sarang Lebah",
+            title: "BlokPop — Tantangan",
+            lead: "Temanmu menantangmu.",
+            level: "Level",
+            fresh: "Papan baru dengan kesulitan yang sama",
+            moves: "kalahkan: {n} langkah",
+            time: "kalahkan: {n} dtk",
+            play: "Buka di Google Play",
+            note: "Jika game sudah terpasang, tantangan ini terbuka di sana.",
+            only: "BlokPop hanya di Android.",
+            promo: "Game puzzle di kubus, main tanpa internet.",
+          },
+        };
+
+        function languageCode(tag) {
+          var code = String(tag || "").toLowerCase().replace(/_/g, "-").split("-")[0];
+          return code === "in" ? "id" : code;
         }
-        document.getElementById('play').href = play;
-        // Android without the app: straight to Play with the referrer. A phone
-        // with the app verified never loads this page; the link opens the game.
-        if (/Android/i.test(navigator.userAgent)) {
+
+        function chooseLanguage() {
+          var list = navigator.languages;
+          if (!list || !list.length) list = [navigator.language || ""];
+          for (var i = 0; i < list.length; i++) {
+            var code = languageCode(list[i]);
+            if (i18n[code]) return code;
+          }
+          return "en";
+        }
+
+        function setLine(id, parts) {
+          var el = document.getElementById(id);
+          el.textContent = "";
+          for (var i = 0; i < parts.length; i++) {
+            var part = parts[i];
+            if (part == null || part === "") continue;
+            if (typeof part === "object") {
+              var num = document.createElement("span");
+              num.className = "num";
+              num.dir = "ltr";
+              num.textContent = String(part.n);
+              el.appendChild(num);
+            } else {
+              el.appendChild(document.createTextNode(part));
+            }
+          }
+        }
+
+        function markParts(template, n) {
+          var bits = template.split("{n}");
+          return [bits[0], { n: n }, bits.length > 1 ? bits[1] : ""];
+        }
+
+        var lang = chooseLanguage();
+        var pack = i18n[lang];
+        var root = document.documentElement;
+        root.lang = lang;
+        root.dir = lang === "ar" ? "rtl" : "ltr";
+        document.title = pack.title;
+        document.getElementById("lead").textContent = pack.lead;
+        document.getElementById("play").textContent = pack.play;
+        document.getElementById("note").textContent = pack.note;
+
+        var q = new URLSearchParams(location.search);
+        var g = q.get("g");
+        var l = parseInt(q.get("l") || "", 10);
+        var k = (q.get("k") || "").toUpperCase();
+        var m = parseInt(q.get("m") || "", 10);
+        var n = parseInt(q.get("n") || "", 10);
+        var valid = games[g] && l > 0 && /^[A-Z2-9]{4}$/.test(k);
+        var play = "https://play.google.com/store/apps/details?id=com.blokpop.game";
+        if (valid) {
+          var shown = n > 0 ? n : l;
+          var name = pack[g];
+          // Path opens one fresh board in that difficulty band, not a level.
+          if (g === "path") {
+            setLine("level", [name + " · " + pack.fresh]);
+          } else {
+            setLine("level", [name + " · " + pack.level + " ", { n: shown }]);
+          }
+          if (m > 0) setLine("mark", markParts(timed[g] ? pack.time : pack.moves, m));
+          var referrer = "utm_source=challenge&utm_medium=share&utm_content=" + g + "-" + l + "-" + k + (m > 0 ? "&utm_term=m" + m : "");
+          play += "&referrer=" + encodeURIComponent(referrer);
+        } else {
+          document.getElementById("lead").textContent = pack.promo;
+        }
+        document.getElementById("play").href = play;
+        var android = /Android/i.test(navigator.userAgent);
+        if (!android) {
+          var only = document.getElementById("only");
+          only.textContent = pack.only;
+          only.hidden = false;
+        }
+        // Android without the app goes straight to Play with the referrer.
+        // A phone that has the verified app never loads this page.
+        if (android) {
           setTimeout(function () { location.replace(play); }, 600);
         }
       })();
