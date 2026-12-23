@@ -237,10 +237,13 @@
         var valid = games[g] && l > 0 && /^[A-Z2-9]{4}$/.test(k);
         var play = "https://play.google.com/store/apps/details?id=com.blokpop.game";
         if (valid) {
-          var shown = n > 0 ? n : l;
           var name = pack[g];
-          // Path opens one fresh board in that difficulty band, not a level.
-          if (g === "path") {
+          // Path's numbered levels travel as 1000 + the level (one board,
+          // the same for everyone). A link from an older build carries a
+          // difficulty step up to 19 and opens a fresh board there.
+          var oldPath = g === "path" && l <= 19;
+          var shown = n > 0 ? n : g === "path" && l > 1000 ? l - 1000 : l;
+          if (oldPath) {
             setLine("level", [name + " · " + pack.fresh]);
           } else {
             setLine("level", [name + " · " + pack.level + " ", { n: shown }]);
